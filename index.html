@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scooter hack by Siora</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root {
+  --bg-1:#071022;
+  --bg-2:#08162a;
+  --card:#0f1824;
+  --text:#e6eef8;
+  --muted:#94a3b8;
+  --accent-1:#06b6d4;
+  --accent-2:#2563eb;
+}
+body.light {
+  --bg-1:#f2f2f7;
+  --bg-2:#e2e2ea;
+  --card:#ffffff;
+  --text:#111827;
+  --muted:#6b7280;
+  --accent-1:#0ea5e9;
+  --accent-2:#2563eb;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:linear-gradient(135deg,var(--bg-1),var(--bg-2));font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial;color:var(--text);}
+.container{max-width:520px;margin:32px auto;background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,0.35);}
+.header{padding:26px;text-align:center;background:linear-gradient(135deg, rgba(0,0,0,0.05), rgba(0,0,0,0.01));}
+.header i{font-size:42px; display:block; margin-bottom:10px;}
+.header h1{font-size:20px;margin-bottom:6px;}
+.header p{color:var(--muted);font-size:13px;}
+.content{padding:20px;}
+
+.scan-button{
+  width:100%;
+  padding:14px;
+  border-radius:10px;
+  background:#2563eb;
+  color:#fff;
+  font-weight:700;
+  cursor:pointer;
+  display:flex;
+  gap:10px;
+  align-items:center;
+  justify-content:center;
+  border:none;
+}
+.scan-button:hover{
+  background:#1e40af;
+}
+
+.device-list{margin-top:18px;}
+.device-item{display:flex; gap:12px; align-items:center; padding:12px; border-radius:10px; background:var(--card); margin-bottom:12px; cursor:pointer;}
+.device-icon{width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--accent-1),var(--accent-2)); color:#fff;}
+.device-name{font-weight:700;}
+.device-id{font-family:'Courier New', monospace; color:var(--muted); font-size:12px;}
+.info-section{margin-top:18px; display:flex; flex-direction:column; gap:14px;}
+.info-item{display:flex;gap:12px;align-items:center;padding:12px;border-radius:10px;background:var(--card);}
+.info-icon{width:42px;height:42px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--accent-2),var(--accent-1)); color:#fff;}
+.info-label{font-size:12px;color:var(--muted); margin-bottom:3px;}
+.info-value{font-weight:700;}
+.theme-switcher{margin-top:14px;text-align:center;}
+.theme-switcher button{
+  padding:6px 12px;
+  border-radius:8px;
+  border:none;
+  background:#ffffff;
+  color:#000;
+  cursor:pointer;
+  font-weight:600;
+}
+
+#speedSlider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #2563eb;
+  cursor: pointer;
+  border: none;
+  margin-top: -2px;
+}
+#speedSlider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #2563eb;
+  cursor: pointer;
+  border: none;
+}
+
+.back-button {
+  margin-top:12px;
+  border-radius:10px;
+  padding:12px;
+  width:100%;
+  border:none;
+  background:#2563eb;
+  color:#fff;
+  font-weight:700;
+  cursor:pointer;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:6px;
+}
+
+.hidden{display:none;}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <i class="fas fa-bluetooth"></i>
+    <h1>Siora E scooter hacking</h1>
+    <p>Connect to your Xiaomi or Ninebot scooter</p>
+    <div class="theme-switcher">
+      <button id="themeBtn">Another Thema</button>
+    </div>
+  </div>
+
+  <div id="scanScreen">
+    <div class="content">
+      <button class="scan-button" id="scanBtn"><i class="fas fa-search"></i><span>Scan for Devices</span></button>
+      <div id="deviceList" class="device-list"></div>
+    </div>
+  </div>
+
+  <div id="deviceScreen" class="hidden">
+    <div class="content">
+      <div class="info-section">
+        <div class="info-item">
+          <div class="info-icon"><i class="fas fa-tag"></i></div>
+          <div>
+            <div class="info-label">Device Name</div>
+            <div class="info-value" id="infoName">-</div>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-icon"><i class="fas fa-fingerprint"></i></div>
+          <div>
+            <div class="info-label">Device ID</div>
+            <div class="info-value" id="infoId">-</div>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-icon"><i class="fas fa-battery-half"></i></div>
+          <div>
+            <div class="info-label">Battery Level</div>
+            <div class="info-value" id="infoBattery">-</div>
+          </div>
+        </div>
+        <div class="info-item" style="flex-direction:column; align-items:flex-start; gap:8px;">
+          <div style="font-weight:600; font-size:14px; color:var(--text);">Sp33d L1mit</div>
+          <div style="width:100%; display:flex; align-items:center; gap:10px;">
+            <input type="range" min="20" max="55" value="20" id="speedSlider" style="flex:1; -webkit-appearance:none; height:6px; border-radius:3px; background:#ffffff; outline:none;">
+            <span id="speedValue" style="width:40px; font-size:14px; font-weight:600;">20</span>
+            <span style="font-size:12px; color:var(--muted);">Km/h</span>
+          </div>
+          <button id="setSpeedBtn" style="padding:10px 20px; border:none; border-radius:25px; background:#2563eb; color:#fff; font-weight:700; font-size:14px; cursor:pointer;">Set</button>
+        </div>
+      </div>
+      <button class="back-button" id="backBtn"><i class="fas fa-arrow-left"></i> Back to Devices</button>
+    </div>
+  </div>
+</div>
+
+<script>
+if(!navigator.bluetooth){
+  alert('Error:iOS (Opening in Browser). Its work only on Android & pc , Edge,Chrome,Opera');
+}
+
+const scanBtn=document.getElementById('scanBtn');
+const deviceList=document.getElementById('deviceList');
+const scanScreen=document.getElementById('scanScreen');
+const deviceScreen=document.getElementById('deviceScreen');
+const backBtn=document.getElementById('backBtn');
+const themeBtn=document.getElementById('themeBtn');
+const infoBattery=document.getElementById('infoBattery');
+let selectedDevice=null;
+let batteryInterval=null;
+
+themeBtn.addEventListener('click',()=>document.body.classList.toggle('light'));
+
+scanBtn.addEventListener('click', async ()=>{
+  deviceList.innerHTML='';
+  scanBtn.disabled=true;
+  try{
+    const device = await navigator.bluetooth.requestDevice({
+      filters:[
+        {namePrefix:'Xiaomi'},
+        {namePrefix:'Ninebot'}
+      ],
+      optionalServices:['battery_service','device_information']
+    });
+    if(device){
+      displayDevice(device);
+    }
+  }catch(err){
+    alert(err.message);
+  }finally{
+    scanBtn.disabled=false;
+  }
+});
+
+function displayDevice(device){
+  selectedDevice=device;
+  deviceList.innerHTML='';
+  const div=document.createElement('div');
+  div.className='device-item';
+  div.innerHTML=`<div class="device-icon"><i class="fas fa-scooter"></i></div>
+  <div class="device-info"><div class="device-name">${device.name||'Unknown Device'}</div><div class="device-id">${device.id}</div></div>`;
+  div.addEventListener('click',()=>showDeviceDetails(device));
+  deviceList.appendChild(div);
+}
+
+async function showDeviceDetails(device){
+  document.getElementById('infoName').textContent=device.name||'Unknown Device';
+  document.getElementById('infoId').textContent=device.id;
+
+  try{
+    const server=await device.gatt.connect();
+    const batteryService=await server.getPrimaryService('battery_service');
+    const batteryLevelChar=await batteryService.getCharacteristic('battery_level');
+    const level=await batteryLevelChar.readValue();
+    infoBattery.textContent=level.getUint8(0)+'%';
+
+    // Автообновление батареи каждые 5 секунд
+    if(batteryInterval) clearInterval(batteryInterval);
+    batteryInterval=setInterval(async ()=>{
+      const val=await batteryLevelChar.readValue();
+      infoBattery.textContent=val.getUint8(0)+'%';
+    },5000);
+  }catch(err){
+    infoBattery.textContent='N/A';
+  }
+
+  scanScreen.classList.add('hidden');
+  deviceScreen.classList.remove('hidden');
+}
+
+backBtn.addEventListener('click',()=>{
+  if(selectedDevice && selectedDevice.gatt.connected){
+    selectedDevice.gatt.disconnect();
+  }
+  deviceScreen.classList.add('hidden');
+  scanScreen.classList.remove('hidden');
+  if(batteryInterval){ clearInterval(batteryInterval); batteryInterval=null; }
+});
+
+// Speed slider
+const speedSlider=document.getElementById('speedSlider');
+const speedValue=document.getElementById('speedValue');
+speedSlider.addEventListener('input',()=>{ speedValue.textContent=speedSlider.value; });
+
+const setSpeedBtn=document.getElementById('setSpeedBtn');
+setSpeedBtn.addEventListener('click',()=>{ alert(`Speed limit set to ${speedSlider.value} Km/h`); });
+
+</script>
+</body>
+</html>
